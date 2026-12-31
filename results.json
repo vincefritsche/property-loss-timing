@@ -1,0 +1,9 @@
+{
+ "note": "Aggregated results of the notebook run on Compustat Global data. No company-level values.",
+ "journey": [["Downloaded, worldwide",2935],["Headquarters in Europe",712],["Fiscal years 2021 to 2024",686],["Same reporting currency in all years",682],["Assets and debt available for 2021",572],["Profit and interest available for 2022, 2023 and 2024",498],["Share price in December 2021 and December 2022",435],["Reports under IFRS",350],["Total loss 2022 to 2024 above 2% of 2021 assets",146]],
+ "loss_by_year": {"years":[2021,2022,2023,2024],"more":[9.1,15.4,42.3,18.3],"less":[7.4,28.0,35.4,18.9],"companies_per_group":175},
+ "debt_fifths": {"companies":[30,29,29,29,29],"debt":[13.0,27.8,37.4,45.0,66.4],"lateness":[61.7,61.0,77.7,83.6,88.4]},
+ "halves": {"more":{"companies":68,"lateness":85.1},"less":{"companies":78,"lateness":65.1}},
+ "lumpiness": {"all_in_2022":12.3,"in_between":36.3,"all_later":51.4},
+ "checks": [["Main model",142,0.15,-0.08,0.39],["Yes or no: all losses after 2022",142,0.27,-0.15,0.69],["Net profit instead of profit before interest",175,0.17,-0.06,0.39],["December year-ends only",109,0.38,0.04,0.71],["Without Spain",134,0.14,-0.09,0.37],["Local accounting rules included",158,0.13,-0.07,0.33],["Loss above 1% of assets",161,0.16,-0.07,0.39],["Loss above 5% of assets",98,0.08,-0.13,0.28],["Extreme values pulled in",142,0.37,0.05,0.69],["Without the most indebted company",141,0.40,0.08,0.71],["Building owners only",87,0.08,-0.15,0.30]]
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who reported the losses late? Debt and loss timing at European property companies</title>
+<meta name="description" content="Student data project: did more indebted European listed property companies report a larger share of their 2022 to 2024 losses after 2022?">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231D5FA8' d='M2 1h12v15H2z'/%3E%3Cpath fill='%23FFE9A3' d='M4 3h3v4H4zM9 9h3v4H9z'/%3E%3Cpath fill='%230C1E28' d='M9 3h3v4H9zM4 9h3v4H4z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><strong>Late losses</strong>
+<nav aria-label="Sections"><a href="#question">Question</a><a href="#data">Data</a><a href="#patterns">Patterns</a><a href="#model">Model</a><a href="#try">Try it</a><a href="#code">Code</a><a href="#limits">Limits</a></nav></div></header>
+<main id="main">
+
+<div class="hero"><div class="wrap">
+ <div class="hero-text">
+  <h1>Who reported the losses late?</h1>
+  <p class="lead">When interest rates rose in 2022, buildings lost value. Did European listed property companies with more debt book a larger share of their 2022 to 2024 losses after 2022?</p>
+  <p class="lead">On average they did. But once we account for country, size and the 2022 share price fall, the link with debt is not proven.</p>
+  <div class="row"><a class="btn" href="#patterns">See the results</a><a class="btn alt" href="#try">Try the model</a></div>
+ </div>
+ <div class="street">
+  <div class="seg" role="group" aria-label="Show losses booked by the"><button data-y="0" aria-pressed="false">End of 2021</button><button data-y="1" aria-pressed="true">End of 2022</button><button data-y="2" aria-pressed="false">End of 2024</button></div>
+  <p class="street-say" id="say" aria-live="polite">By the end of 2022, the average company in the more indebted half had booked 15% of its three-year losses. In the less indebted half it was 35%.</p>
+  <div class="key"><span><b></b>1% of losses, not yet booked</span><span><b class="off"></b>booked</span></div>
+  <div class="houses">
+   <div class="house"><h3>More indebted half</h3><div class="facade more" id="fm" aria-hidden="true"></div></div>
+   <div class="house"><h3>Less indebted half</h3><div class="facade less" id="fl" aria-hidden="true"></div></div>
+  </div>
+ </div>
+</div><div class="ground"></div></div>
+
+<section aria-labelledby="h-short"><div class="wrap">
+ <h2 id="h-short">What we found</h2>
+ <p>These figures cover 146 companies with a sizeable loss: 68 in the more indebted half and 78 in the less indebted half, split at the median debt of all 350 IFRS reporters.</p>
+ <div class="answers">
+  <div><h3>Most losses were booked after 2022</h3><p>The average company booked 74% of its losses after 2022, and half of the companies booked all of them then. An even spread over the three years would give 67%. The typical share price had already fallen 27% in 2022.</p></div>
+  <div><h3>Indebted companies were later on average</h3><p>Companies in the more indebted half booked 85% of their losses after 2022 on average, against 65% in the less indebted half.</p></div>
+  <div><h3>The link with debt is not proven</h3><p>In the model the debt coefficient is 0.15, with a plausible range from &minus;0.08 to 0.39. That range includes zero.</p></div>
+ </div>
+ <p>For a lender, high debt is not proof of late reporting. It is a reason to ask when the buildings were last valued, and by whom.</p>
+</div></section>
+
+<section id="question"><div class="wrap">
+ <h2>Why the timing of a loss matters</h2>
+ <div class="split">
+  <div><p>A property company’s share price reacts within days. Its accounts react only when the company writes its buildings down, and that step rests on an estimate.</p>
+  <p>A bank that lends against buildings needs to know whether a good first year means a company is healthy, or only that its losses have not arrived yet.</p></div>
+  <div><h3>What is new here</h3><p>Cavalleri, de Nora, and Ryan (2024) compare write-downs with market prices at large euro area firms. Dietrich, Harris, and Muller (2000) and Mehnaz, Rahman, and Kabir (2023) study how debt relates to the level of reported values. We ask when the losses are reported once the market turns. Debt is measured at the end of 2021, before the shock.</p></div>
+ </div>
+</div></section>
+
+<section id="data"><div class="wrap">
+ <h2>From 2,935 companies to 146</h2>
+ <p>We used Compustat Global through WRDS, downloaded on 23 December 2026: 16,523 rows of annual accounts and 158,477 rows of daily prices for real estate companies. Each filter had a cost.</p>
+ <ol class="funnel" id="funnel"></ol>
+ <h3>Three problems that shaped the data</h3>
+ <div class="answers">
+  <div><h4>A misleading field name</h4><p>The plan used the field “nit” as net profit. The variable list says it means “Net Item - Total”. We rebuilt profit from pretax income and interest.</p></div>
+  <div><h4>A filter that would have emptied the sample</h4><p>The usual advice is to keep the industrial format. Only 36 of 16,523 rows have it, so we kept both formats and one row per company and year.</p></div>
+  <div><h4>Gaps in the debt data</h4><p>Requiring 2021 assets and debt cost 110 companies. Where only short-term debt was missing (61 of 572), we set it to zero.</p></div>
+ </div>
+ <h3>The three measures</h3>
+ <div class="scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col" style="text-align:left">How it is calculated</th></tr></thead><tbody>
+ <tr><th scope="row">Lateness</th><td style="text-align:left">Losses of 2023 and 2024, divided by losses of 2022 to 2024. 0% means all in 2022, 100% means all later.</td></tr>
+ <tr><th scope="row">Loss</th><td style="text-align:left">Pretax income plus interest expense (pi + xint), if negative. Interest is added back because interest bills rose after 2022.</td></tr>
+ <tr><th scope="row">Debt 2021</th><td style="text-align:left">Short-term plus long-term debt, divided by total assets (dlc + dltt over at).</td></tr></tbody></table></div>
+</div></section>
+
+<section id="patterns"><div class="wrap">
+ <h2>What the data show</h2>
+ <figure><figcaption><h3>More indebted companies reported losses less often in 2022, and more often in 2023</h3><p>Share of companies with a loss before interest, by fiscal year. 350 IFRS reporters, split at the median debt ratio of 2021.</p></figcaption>
+  <div class="key"><span><b class="m"></b>More indebted half (175)</span><span><b class="l"></b>Less indebted half (175)</span></div>
+  <div class="chart" id="c1"></div>
+  <details><summary>Show the numbers</summary><div class="scroll" id="t1"></div></details></figure>
+ <p>Losses peak in 2023 in both halves, so this is not a clean delay of one year. The difference lies in the first year, when indebted companies were less likely to show a loss.</p>
+ <figure><figcaption><h3>Average lateness is higher in the more indebted groups, but companies differ widely</h3><p>Share of 2022 to 2024 losses booked after 2022. 146 companies in five groups by debt, 29 or 30 in each.</p></figcaption>
+  <div class="chart" id="c2"></div>
+  <details><summary>Show the numbers</summary><div class="scroll" id="t2"></div></details></figure>
+ <figure><figcaption><h3>Half of the companies booked everything after 2022</h3><p>Share of the 146 companies, by when they booked their losses.</p></figcaption>
+  <div class="parts" role="img" aria-label="12.3% booked all losses in 2022, 36.3% in both periods, 51.4% all after 2022"><span class="p1" style="flex:12.3">12%</span><span class="p2" style="flex:36.3">36%</span><span class="p3" style="flex:51.4">51%</span></div>
+  <div class="key"><span><b class="p1"></b>All in 2022</span><span><b class="p2"></b>In both periods</span><span><b class="p3"></b>All after 2022</span></div>
+  <p class="src">Shares are rounded and add up to 99%.</p></figure>
+ <h3>Summary statistics, 146 companies</h3>
+ <div class="scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Mean</th><th scope="col">Lower quartile</th><th scope="col">Median</th><th scope="col">Upper quartile</th><th scope="col">Std. dev.</th></tr></thead><tbody>
+ <tr><th scope="row">Lateness</th><td>0.74</td><td>0.60</td><td>1.00</td><td>1.00</td><td>0.36</td></tr>
+ <tr><th scope="row">Debt / assets, 2021</th><td>0.38</td><td>0.25</td><td>0.37</td><td>0.47</td><td>0.25</td></tr>
+ <tr><th scope="row">Share price change, 2022</th><td>&minus;0.27</td><td>&minus;0.46</td><td>&minus;0.27</td><td>&minus;0.10</td><td>0.29</td></tr>
+ <tr><th scope="row">Size (log of assets)</th><td>7.05</td><td>5.38</td><td>7.09</td><td>8.81</td><td>2.46</td></tr>
+ <tr><th scope="row">Total loss / 2021 assets</th><td>0.16</td><td>0.05</td><td>0.08</td><td>0.13</td><td>0.47</td></tr></tbody></table></div>
+ <p>We show group averages instead of a line through one dot per company. They are easier to read, and one extreme company would have tilted the line.</p>
+ <p class="src">Assets are in reporting currency, so size is comparable only within a country. Minimum and maximum are left out because each one is a single company’s value and the data is licensed.</p>
+</div></section>
+
+<section id="model"><div class="wrap">
+ <h2>Does the link hold in a regression?</h2>
+ <p class="eq">Lateness = α + <span class="m">β × Debt 2021</span> + γ × Price change 2022 + δ × Size + Country + ε</p>
+ <p>The price change controls for how hard the market hit a company. Size stands for how closely it is watched. The country term compares companies only with others from the same country, because accounting habits differ. We expected β to be positive, because indebted companies have more to lose from a lower building value.</p>
+ <p>β is 0.15 with a robust standard error of 0.12, estimated on 142 companies. Four of the 146 drop out because they are alone in their country group. A β of 0.15 would mean that 10 percentage points more debt go with 1.5 percentage points more late losses. The model explains 27% of the differences in lateness, but only 2% once we look within countries.</p>
+ <figure><figcaption><h3>The debt coefficient is positive in all ten checks of this model, but clear in only three</h3><p>Link between debt and lateness with a range of plus and minus two standard errors. A filled dot marks a range that excludes zero.</p></figcaption>
+  <table class="checks"><thead><tr><th scope="col">Version</th><th scope="col">Companies</th><th scope="col">Coefficient</th><th scope="col" class="r">Range</th></tr></thead><tbody id="checks"></tbody></table></figure>
+ <h3>The surprise: one company moves the main number</h3>
+ <p>Without one company with unusually high debt, the coefficient rises from 0.15 to 0.40. Two of the three clear results deal with that same company, and we added the check without it only after seeing the first results. So we keep the main model we chose in advance and report “not proven”, with a hint that one unusual company may hide a stronger link.</p>
+ <p>A separate test follows the yearly profits of all 350 IFRS reporters from 2020 to 2024. It shows no clear link with debt in any year.</p>
+</div></section>
+
+<section id="try"><div class="wrap">
+ <h2>See how one company can hide a link</h2>
+ <p class="note"><strong>These companies are made up.</strong> Your browser invents them and estimates the same kind of model on them. Nothing in this box is a result about real companies.</p>
+ <div class="lab">
+  <div class="controls">
+   <label for="b"><span id="l-b">Debt effect built into the data</span><output id="o-b" for="b">0.50</output><input type="range" id="b" aria-labelledby="l-b" min="0" max="1" step="0.05" value="0.5"></label>
+   <label for="n"><span id="l-n">Number of companies</span><output id="o-n" for="n">140</output><input type="range" id="n" aria-labelledby="l-n" min="60" max="600" step="20" value="140"></label>
+   <label class="check"><input type="checkbox" id="out">Add one invented company with debt of 180% of its assets and lateness of 30%</label>
+   <button class="btn" id="draw">Draw new companies</button>
+  </div>
+  <div class="lab-out"><p class="result" id="res"></p><p class="hide" role="status" id="status"></p><div class="chart" id="c3"></div><p id="many"></p><p class="src">Each dot is one made-up company. The line shows the estimated effect of debt, with the other variables held at their averages. Lateness cannot go below 0% or above 100%, so the estimate tends to come out smaller than the built-in effect.</p></div>
+ </div>
+</div></section>
+
+<section id="code"><div class="wrap">
+ <h2>Run the analysis yourself</h2>
+ <p>The notebook is written in R. The public version runs from the first to the last cell on made-up data, because the Compustat records are licensed and cannot be shared here. The results above come from our own run on the licensed data.</p>
+ <div class="row"><a class="btn" href="notebook.html">Read the notebook</a><a class="btn alt" href="analysis_notebook.ipynb" download>Download the notebook</a><a class="btn alt" href="results.json" download>Download the result figures</a></div>
+ <p>To run it, put the two made-up files, <a href="demo_data/funda.csv" download>funda.csv</a> and <a href="demo_data/prices.csv" download>prices.csv</a>, in a folder called demo_data next to the notebook. The packages are tidyverse, scales and fixest.</p>
+</div></section>
+
+<section id="limits"><div class="wrap">
+ <h2>What this cannot tell you</h2>
+ <ul class="plain">
+  <li>The model shows a link. It does not show a cause or an intention.</li>
+  <li>The main number depends on one company with unusually high debt.</li>
+  <li>Property type is missing. Offices and housing did not lose value at the same speed.</li>
+  <li>Reporting under IFRS only approximates holding buildings at market value, because IFRS also allows cost.</li>
+  <li>The loss measure includes losses that have nothing to do with buildings.</li>
+  <li>The 74 companies without complete profit data had more debt on average (42.8% against 38.0%), so some very indebted companies are missing.</li>
+  <li>Lateness piles up at 0% and 100%, which a straight line describes poorly. The yes or no version gives the same picture.</li>
+ </ul>
+ <p>A next step would be to replace debt with interest coverage, the loan limit studied by Mehnaz, Rahman, and Kabir (2023).</p>
+ <h3>Sources</h3>
+ <ul class="plain">
+  <li>Cavalleri, Alessandro, Giorgia de Nora, and Ellen Ryan. 2024. “Rents or Rates: What Is Driving the Commercial Real Estate Market?” ECB Financial Stability Review, November 2024.</li>
+  <li>Dietrich, J. Richard, Mary S. Harris, and Karl A. Muller III. 2000. “The Reliability of Investment Property Fair Value Estimates.” Journal of Accounting and Economics 30 (2): 125–158.</li>
+  <li>Mehnaz, Laura, Asheq Rahman, and Humayun Kabir. 2023. “Covenant Violation Concern and Investors’ Pricing of Level 3 Fair Value Adjustments.” Journal of Contemporary Accounting and Economics 19 (3): 100382.</li>
+  <li>S&amp;P Global Market Intelligence. 2026. Compustat Global: Fundamentals Annual and Security Daily. Accessed through Wharton Research Data Services, 23 December 2026.</li>
+ </ul>
+</div></section>
+</main>
+<footer><div class="wrap"><p>Student group project for the course 7126 Applied Data Analysis for Business at the University of St.Gallen. This is not an official page of the university.</p><p>This website and parts of the analysis were made with the help of Claude, an AI assistant by Anthropic.</p></div></footer>
+<script src="app.js"></script>
+</body></html>
