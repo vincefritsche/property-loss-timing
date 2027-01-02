@@ -1,9 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notebook on made-up data: did indebted property companies report losses later?</title><meta name="description" content="R notebook of the project, run from start to end on made-up data."><meta name="robots" content="noindex"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="madeup"><div class="wrap" style="min-height:0">Made-up data. No output on this page is a result.</div></div><div class="wrap"><nav aria-label="Site" style="margin-left:0"><a href="index.html">Back to the results</a><a href="analysis_notebook.ipynb" download>Download the notebook</a></nav></div></header><main class="book" id="main"><div class="wrap"><h1>The notebook, run on made-up data</h1><p class="note">The code is the code of the real analysis. Here it runs on invented companies, because the Compustat records are licensed. Only the row counts in the table of extracts are real. The real results are on the <a href="index.html#patterns" style="color:inherit">results page</a>.</p><nav aria-label="Contents"><ul class="toc"><li><a href="#setup-and-the-wrds-extracts">1. Setup and the WRDS extracts</a></li><li><a href="#cleaning-the-fundamentals-the-data-journey">2. Cleaning the
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notebook on made-up data: did indebted property companies report losses later?</title><meta name="description" content="Code of the final R notebook, shown with output from made-up data."><meta name="robots" content="noindex"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="madeup"><div class="wrap" style="min-height:0">Made-up data. No output on this page is a result.</div></div><div class="wrap"><nav aria-label="Site" style="margin-left:0"><a href="index.html">Back to the results</a><a href="ADAB_notebook_public.ipynb" download>Download the notebook</a></nav></div></header><main class="book" id="main"><div class="wrap"><h1>The notebook, run on made-up data</h1><p class="note">This is the code of our final notebook. Here it runs on invented companies, because the Compustat records are licensed. Only the row counts in the table of extracts and the counts mentioned in the code comments come from our real run. The real results are on the <a href="index.html#patterns" style="color:inherit">results page</a>.</p><nav aria-label="Contents"><ul class="toc"><li><a href="#setup-and-the-wrds-extracts">1. Setup and the WRDS extracts</a></li><li><a href="#cleaning-the-fundamentals-the-data-journey">2. Cleaning the
 fundamentals: the data journey</a></li><li><a href="#share-prices-one-share-class-and-the-2022-price-change">3. Share
 prices: one share class and the 2022 price change</a></li><li><a href="#building-the-variables-and-the-sample">4. Building the variables
 and the sample</a></li><li><a href="#descriptive-statistics-and-figures">5. Descriptive statistics
-and figures</a></li><li><a href="#the-model">6. The model</a></li><li><a href="#reproducibility">7. Reproducibility</a></li></ul></nav><h2 id="setup-and-the-wrds-extracts">1. Setup and the WRDS extracts</h2>
-<p>This section describes the real extracts, which are not used in this
+and figures</a></li><li><a href="#the-model">6. The model</a></li><li><a href="#reproducibility">7. Reproducibility</a></li></ul></nav>
+<p><strong>Public version of the 7126 ADAB project notebook (R
+kernel).</strong></p>
+<p><strong>All output in this notebook comes from invented data. No
+number or figure here is a result.</strong> The code is the code of our
+final notebook. Only the titles and captions of the two figures, a few
+sentences and details about single companies were changed or left out.
+The real data comes from Compustat Global and is licensed, so we cannot
+share it. Counts that are mentioned in the comments describe our own run
+on the real data, so they can differ from the output below.</p>
+<p><strong>Business question.</strong> Among European listed property
+companies that report their buildings at market value, did those that
+entered 2022 with more debt book a larger share of their 2022 to 2024
+losses after 2022?</p>
+<p><strong>How to read this notebook.</strong> Sections 1 to 4 build the
+sample and record every row count (the data journey). Section 5 gives
+the summary table and the figures. Section 6 estimates the model and its
+robustness checks. Each code cell starts with a comment that says what
+it does and why.</p>
+<p><strong>Data.</strong> To run this notebook yourself, you need your
+own WRDS access. Section 1 describes the three extracts. Save them as
+csv files in a folder called <code>data</code> next to this
+notebook.</p>
+<h2 id="setup-and-the-wrds-extracts">1. Setup and the WRDS extracts</h2>
+<p>This section describes the real extracts. They are not part of this
 public version. All three were run on the WRDS web query forms on 23
 December 2026. They cover every company worldwide whose SIC code is 6500
 to 6599 or 6798, the definition of real estate used in Mini Case 8.
@@ -50,18 +73,33 @@ format, data format) and no population source filter; currency is
 handled in Section 2. Inactive companies are included on purpose, so
 that companies that disappeared after 2021 are not silently missing.</p>
 <p>The SQL that WRDS generated for the annual accounts (the price
-queries have the same structure on <code>g_secd</code>):</p>
-<pre class="sql"><code>SELECT g_funda.gvkey, datadate, fyear, fyr, conm, fic, loc, sic, sich, exchg, prirow, costat, indfmt, consol,
+queries have the same structure on <code>g_secd</code>). The lines that
+start with <code>--</code> are our comments. They explain each part and
+do not change the query:</p>
+<pre class="sql"><code>-- Columns we need: company, dates and country, then the screening columns, then
+-- the accounting items (at = total assets, dlc and dltt = short-term and long-
+-- term debt, pi = pretax income, xint = interest expense, ib = profit after
+-- interest, used for the net profit check).
+SELECT g_funda.gvkey, datadate, fyear, fyr, conm, fic, loc, sic, sich, exchg, prirow, costat, indfmt, consol,
        datafmt, acctstd, curcd, at, dlc, dltt, ib, nicon, ip, pi, xint
+-- The annual accounts of companies worldwide.
 FROM comp_global_daily.g_funda
+-- Keep only real estate companies. The industry code (sic) and the country of
+-- headquarters (loc) are in the company table, so we join it to the accounts by
+-- the company number (gvkey).
 INNER JOIN (SELECT sic, gvkey, loc, prirow FROM comp_global_daily.g_company
             WHERE sic IN (&#39;6500&#39;, &#39;6501&#39;, ..., &#39;6599&#39;, &#39;6798&#39;)) AS id_table
   ON g_funda.gvkey = id_table.gvkey
+-- Start in 2020, one year before our starting point 2021, for the pre-period
+-- check in Section 6.
 WHERE datadate BETWEEN &#39;2020-01-01&#39; AND &#39;2026-12-31&#39;
+-- Consolidated accounts only (C), so a group is counted once. Both statement
+-- formats (INDL and FS), because most property companies are stored as FS.
+-- Active and inactive companies (A and I), so companies that disappeared are not
+-- silently missing.
   AND consol = &#39;C&#39; AND indfmt IN (&#39;INDL&#39;, &#39;FS&#39;) AND datafmt = &#39;HIST_STD&#39; AND costat IN (&#39;A&#39;, &#39;I&#39;)</code></pre>
-<p>In our own run the three csv files sit in a <code>data</code> folder
-next to the notebook. This version reads two made-up files from
-<code>demo_data</code>. The notebook recognises each file by its
+<p>In our own run the three csv files sit in the <code>data</code>
+folder next to the notebook. The notebook recognises each file by its
 columns, so the file names do not matter.</p>
 <pre class="r"><code># Load all packages once, quietly, so that later output stays readable.
 # tidyverse: wrangling and ggplot2. scales: percent labels.
@@ -74,8 +112,8 @@ suppressPackageStartupMessages({
   library(fixest)
 })</code></pre>
 <pre class="r"><code># All choices that define the sample sit in one place, so a reader can see them
-# at a glance and we can change them for the robustness checks without editing code below.
-data_folder          &lt;- &quot;demo_data&quot;   # made-up files here; &quot;data&quot; in our own run
+# at a glance. The other loss thresholds (1% and 5%) are set in the robustness checks, Section 6.
+data_folder          &lt;- &quot;data&quot;        # the folder with the three WRDS extracts
 loss_threshold       &lt;- 0.02          # total 2022-24 loss must exceed 2% of 2021 assets
 minimum_per_country  &lt;- 5             # smaller countries are pooled, see Section 4
 # SIC codes of companies that own or develop buildings. The download uses the wider course
@@ -97,26 +135,21 @@ theme_set(theme_minimal(base_size = 12) +
             theme(panel.grid.minor = element_blank(),
                   plot.title = element_text(face = &quot;bold&quot;),
                   plot.title.position = &quot;plot&quot;,
-                  plot.caption = element_text(colour = GREY, hjust = 0)))
-
-if (data_folder == &quot;demo_data&quot;) {
-  message(&quot;WARNING: running on MADE-UP demo data. No number below is a result.&quot;)
-}</code></pre>
-<div class="out"><pre><code>WARNING: running on MADE-UP demo data. No number below is a result.</code></pre></div>
+                  plot.caption = element_text(colour = GREY, hjust = 0)))</code></pre>
 <pre class="r"><code># Read every csv file in the data folder and sort the files by their columns:
 # a file with total assets (at) is annual accounts, a file with a closing price (prccd)
 # is daily prices. This way the December 2021 and December 2022 price files are stacked
 # automatically and nobody has to rename WRDS downloads by hand.
-# gvkey and iid are read as text because they are identifiers with leading zeros.
+# gvkey, sic and iid are read as text because they are codes, not numbers, and leading zeros
+# would be lost. Only the price files have a share class column (iid): the annual accounts
+# describe whole companies. So we look at the column names first and set iid only if it exists.
 read_extract &lt;- function(path) {
-  read_csv(path, col_types = cols(gvkey = col_character(), iid = col_character(),
-                                  sic = col_character(), .default = col_guess()),
-           show_col_types = FALSE, guess_max = 100000)
+  column_names &lt;- names(read_csv(path, n_max = 0, show_col_types = FALSE))
+  column_types &lt;- cols(gvkey = col_character(), sic = col_character(), .default = col_guess())
+  if (&quot;iid&quot; %in% column_names) { column_types$cols$iid &lt;- col_character() }
+  read_csv(path, col_types = column_types, show_col_types = FALSE, guess_max = 100000)
 }
 extract_files &lt;- list.files(data_folder, pattern = &quot;\\.csv$&quot;, full.names = TRUE)
-# The folder can hold the same download twice (original and renamed copy). Exact copies are
-# skipped by comparing file fingerprints, otherwise every row would be counted twice.
-extract_files &lt;- extract_files[!duplicated(unname(tools::md5sum(extract_files)))]
 extracts &lt;- map(extract_files, read_extract)
 is_accounts &lt;- map_lgl(extracts, ~ &quot;at&quot; %in% names(.x))
 is_prices   &lt;- map_lgl(extracts, ~ &quot;prccd&quot; %in% names(.x))
@@ -140,7 +173,7 @@ stopifnot(&quot;no annual accounts file found&quot;  = nrow(fundamentals_raw) &g
 tibble(column = names(fundamentals_raw),
        type = map_chr(fundamentals_raw, ~ class(.x)[1]),
        share_missing = percent(map_dbl(fundamentals_raw, ~ mean(is.na(.x))), accuracy = 0.1))</code></pre>
-<div class="out"><pre><code># A tibble: 15 x 3
+<div class="out"><pre><code># A tibble: 19 x 3
    column   type      share_missing
    &lt;chr&gt;    &lt;chr&gt;     &lt;chr&gt;        
  1 gvkey    character 0.0%         
@@ -157,15 +190,20 @@ tibble(column = names(fundamentals_raw),
 12 dltt     numeric   0.0%         
 13 pi       numeric   0.0%         
 14 xint     numeric   12.0%        
-15 ib       numeric   0.0%         </code></pre></div>
+15 ib       numeric   0.0%         
+16 consol   character 0.0%         
+17 indfmt   character 0.0%         
+18 datafmt  character 0.0%         
+19 costat   character 0.0%         </code></pre></div>
 <pre class="r"><code># One version of each firm-year? Count the screening columns WRDS returned. Two industry
 # formats (INDL and FS) for the same company-year would be duplicates; Section 2 resolves them.
 screening_columns &lt;- intersect(c(&quot;consol&quot;, &quot;indfmt&quot;, &quot;datafmt&quot;, &quot;costat&quot;), names(fundamentals_raw))
 fundamentals_raw |&gt; count(across(all_of(screening_columns)), name = &quot;rows&quot;)</code></pre>
-<div class="out"><pre><code># A tibble: 1 x 1
-   rows
-  &lt;int&gt;
-1  3088</code></pre></div>
+<div class="out"><pre><code># A tibble: 2 x 5
+  consol indfmt datafmt  costat  rows
+  &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;    &lt;chr&gt;  &lt;int&gt;
+1 C      FS     HIST_STD A       2063
+2 C      INDL   HIST_STD A       1025</code></pre></div>
 <h2 id="cleaning-the-fundamentals-the-data-journey">2. Cleaning the
 fundamentals: the data journey</h2>
 <p>Every filter is logged with the number of rows and companies that
@@ -190,13 +228,13 @@ fundamentals_europe &lt;- fundamentals_raw |&gt;
   log_step(&quot;Fiscal years 2021 to 2024&quot;)</code></pre>
 <pre class="r"><code># Problem 1: duplicated company-years. A company that changes its year-end can have
 # two rows for one fiscal year. We keep the latest period end, because it is the
-# most recent set of accounts, and log how many rows this removes.
+# most recent set of accounts, and log how many rows this removes. In our download all
+# three duplicates are companies that changed their year-end.
 duplicated_years &lt;- fundamentals_europe |&gt; count(gvkey, fyear) |&gt; filter(n &gt; 1)
 cat(&quot;Company-years that appear more than once:&quot;, nrow(duplicated_years), &quot;\n&quot;)</code></pre>
 <div class="out"><pre><code>Company-years that appear more than once: 20 </code></pre></div>
 <pre class="r"><code># If the download holds both statement formats (indfmt INDL and FS), the same year
 # also appears twice. We prefer the industrial format so all companies are comparable.
-if (!&quot;indfmt&quot; %in% names(fundamentals_raw)) { fundamentals_raw$indfmt &lt;- &quot;INDL&quot;; fundamentals_europe$indfmt &lt;- &quot;INDL&quot; }
 fundamentals_unique &lt;- fundamentals_europe |&gt;
   arrange(gvkey, fyear, desc(indfmt == &quot;INDL&quot;), desc(datadate)) |&gt;
   distinct(gvkey, fyear, .keep_all = TRUE) |&gt;
@@ -214,7 +252,8 @@ cat(&quot;Companies that change reporting currency in 2021-24:&quot;, nrow(curre
   log_step(&quot;Same reporting currency in all years&quot;)</code></pre>
 <pre class="r"><code># Problem 3: missing values. Before building any ratio we look at how often each
 # input is missing per year. Interest expense matters most: without it we cannot
-# measure the loss before interest for that year.
+# measure the loss before interest for that year. The table shows that profit and interest
+# are almost complete, while the debt items (dlc, dltt) are the ones that are often missing.
 fundamentals_clean |&gt;
   summarise(company_years = n(),
             across(c(at, dlc, dltt, pi, xint, ib), ~ mean(is.na(.x)), .names = &quot;missing_{.col}&quot;),
@@ -230,8 +269,14 @@ fundamentals_clean |&gt;
 4  2024           576 0.0%       7.1%        0.0%         0.0%       11.6%        0.0%      </code></pre></div>
 <h2 id="share-prices-one-share-class-and-the-2022-price-change">3. Share
 prices: one share class and the 2022 price change</h2>
+<p>The share price shows how hard the market hit a company in 2022. The
+model in Section 6 uses this price change as a control variable, so each
+company needs one comparable price for December 2021 and one for
+December 2022.</p>
 <pre class="r"><code># Problem 4: several share classes per company. We keep the most traded one, because
-# its price reflects what most investors paid. Volume is summed over the December days.
+# its price reflects what most investors paid. Volume is summed over the days of both Decembers.
+# If two classes have the same volume, the first one in the file is kept. This concerns only
+# 3 of the 435 companies with complete data.
 # (Compustat&#39;s own primary issue tag, prirow, is a cross-check if it was downloaded.)
 main_share_class &lt;- prices_raw |&gt;
   summarise(total_volume = sum(cshtrd, na.rm = TRUE), .by = c(gvkey, iid)) |&gt;
@@ -298,16 +343,6 @@ fundamentals_clean |&gt;
   companies short_term_debt_missing share
       &lt;int&gt;                   &lt;int&gt; &lt;chr&gt;
 1       612                      41 6.7% </code></pre></div>
-<pre class="r"><code># Optional manual corrections from reading annual reports: a file with
-# columns gvkey and reports_market_value overrides the proxy for those companies.
-override_file &lt;- file.path(data_folder, &quot;valuation_overrides.csv&quot;)
-if (file.exists(override_file)) {
-  overrides &lt;- read_csv(override_file, col_types = cols(gvkey = col_character()),
-                        show_col_types = FALSE)
-  starting_point &lt;- starting_point |&gt;
-    rows_update(overrides |&gt; select(gvkey, reports_market_value), by = &quot;gvkey&quot;, unmatched = &quot;ignore&quot;)
-  cat(&quot;Manual valuation overrides applied:&quot;, nrow(overrides), &quot;\n&quot;)
-}</code></pre>
 <pre class="r"><code># Losses per company and year, in two versions: before interest (main measure)
 # and net profit (check). pmax(-x, 0) keeps only the loss part: a profitable
 # year counts as zero, it does not offset a loss in another year.
@@ -318,7 +353,7 @@ yearly_losses &lt;- fundamentals_clean |&gt;
          loss_net               = pmax(-ib, 0))
 
 # Lateness needs all three years: a company with a missing year could hide a loss.
-# The function is reused for both loss measures and for the 1%, 2% and 5% thresholds.
+# It is a function because we need it twice: for the loss before interest and for net profit.
 build_lateness &lt;- function(loss_column) {
   yearly_losses |&gt;
     summarise(years_available = sum(!is.na(.data[[loss_column]])),
@@ -342,7 +377,8 @@ companies &lt;- starting_point |&gt;
   mutate(loss_share_of_assets = total_loss / assets_2021,
          all_losses_late = lateness == 1,
          # Countries with very few companies cannot support their own effect,
-         # so they are pooled into one group.
+         # so they are pooled into one group. We count before the loss filter below, so a
+         # country can still end up with a single company in the main sample (see Section 6).
          country_group = fct_lump_min(country, min = minimum_per_country, other_level = &quot;Other&quot;))
 
 # The main sample: market value reporters whose total loss is large enough to
@@ -391,6 +427,10 @@ stopifnot(&quot;a company appears twice in the sample&quot;      = !any(duplicat
           &quot;a company appears twice in the price table&quot; = !any(duplicated(price_change_2022$gvkey)))</code></pre>
 <h2 id="descriptive-statistics-and-figures">5. Descriptive statistics
 and figures</h2>
+<p><em>All output in this section comes from invented data.</em></p>
+<p>Before we estimate a model, we look at the data: the summary table,
+unusual values, the countries and two figures. Figure 1 uses all market
+value reporters. Figure 2 uses only the main sample.</p>
 <pre class="r"><code># Summary table for the main sample: N, mean, quartiles, median, SD, min and max
 # (the assignment&#39;s list plus Q1 and Q3 from Session 5). No value is missing in this
 # sample by construction: the journey log above shows where incomplete companies dropped out.
@@ -415,10 +455,9 @@ summary_table</code></pre>
 4 Size (log of assets)                    227  6.42   5.49   6.42   7.32  1.46   0.704 10.8  
 5 Total loss / 2021 assets                227  0.095  0.043  0.076  0.135 0.073  0.02   0.49 </code></pre></div>
 <pre class="r"><code># Outliers (Session 5): count how many companies lie outside the IQR fences. We show only
-# counts and limits, not the values of single companies, because the real data is licensed.
+# counts and limits, not the values of single companies, because the data is licensed.
 # We do not delete them. Instead the model is run again with debt and the share price change
-# winsorized at the 1st and 99th percentile (Section 6). The total loss is not winsorized,
-# because it is not a variable in the model.
+# winsorized at the 1st and 99th percentile (Section 6). The total loss is not winsorized, because it is not a variable in the model.
 outlier_overview &lt;- main_sample |&gt;
   select(debt_2021, price_change_2022, loss_share_of_assets) |&gt;
   pivot_longer(everything(), names_to = &quot;variable&quot;) |&gt;
@@ -437,8 +476,9 @@ outlier_overview</code></pre>
 3 loss_share_of_assets       -0.1         0.27              7 3.1%         </code></pre></div>
 <pre class="r"><code># Winsorizing pulls values beyond the 1st and 99th percentile back to those percentiles.
 winsorize &lt;- function(x) pmin(pmax(x, quantile(x, 0.01)), quantile(x, 0.99))</code></pre>
-<pre class="r"><code># Where do the companies come from, and how do they report? This check exists because
-# the rough test suggested that Spain is a large and unusual part of the data.
+<pre class="r"><code># Where do the companies come from, and how do they report? This check shows whether one
+# country dominates the data. Spain stands out: it has the most companies, but only about
+# half of them report under IFRS. That is why Section 6 repeats the model without Spain.
 companies |&gt;
   summarise(companies = n(),
             share_market_value = mean(reports_market_value),
@@ -500,14 +540,14 @@ loss_by_year |&gt; arrange(debt_group, fyear) |&gt; mutate(share_with_loss = per
   scale_colour_manual(values = c(&quot;More indebted half&quot; = ACCENT, &quot;Less indebted half&quot; = GREY)) +
   scale_y_continuous(labels = label_percent(), limits = c(0, NA)) +
   scale_x_continuous(breaks = 2021:2024, limits = c(2021, 2025.2)) +
-  labs(title = &quot;Made-up data: share of companies with a loss, by debt group&quot;,
+  labs(title = &quot;Invented data: share of companies with a loss, by debt group&quot;,
        subtitle = &quot;Share of companies with a loss before interest, by fiscal year&quot;,
        x = NULL, y = NULL,
        caption = paste0(&quot;European listed property companies reporting at market value, N = &quot;,
                         nrow(market_value_companies),
                         &quot; (&quot;, sum(market_value_companies$debt_2021 &gt; median_debt), &quot; more indebted, &quot;,
                         sum(market_value_companies$debt_2021 &lt;= median_debt), &quot; less indebted)&quot;,
-                        &quot;.\nSplit at the median debt ratio of 2021. Made-up data, not a result.&quot;)) +
+                        &quot;.\nSplit at the median debt ratio of 2021. Invented data, not a result.&quot;)) +
   theme(legend.position = &quot;none&quot;)
 figure_1</code></pre>
 <figure>
@@ -517,7 +557,7 @@ figure_1</code></pre>
 <pre class="r"><code>ggsave(&quot;figure_1_loss_by_year.png&quot;, figure_1, width = 8, height = 4.5, dpi = 200)</code></pre>
 <pre class="r"><code># Figure 2: lateness against debt, one dot per company. The dots show the pile-up
 # at 0% and 100%; the green markers show the average lateness in five debt groups
-# of equal size, which is easier to read than a cloud.
+# of about equal size, which is easier to read than a cloud.
 debt_group_means &lt;- main_sample |&gt;
   mutate(debt_fifth = ntile(debt_2021, 5)) |&gt;
   # The median comes first: after lateness = mean(lateness) the name would mean the average.
@@ -541,12 +581,12 @@ debt_group_means |&gt; mutate(across(c(debt_2021, lateness, median_lateness), ~ 
   geom_point(data = debt_group_means, colour = ACCENT, size = 3.5) +
   scale_x_continuous(labels = label_percent()) +
   scale_y_continuous(labels = label_percent()) +
-  labs(title = &quot;Made-up data: lateness against debt&quot;,
+  labs(title = &quot;Invented data: lateness against debt&quot;,
        subtitle = &quot;Share of 2022-24 losses booked after 2022, against debt at the end of 2021&quot;,
        x = &quot;Debt / total assets, 2021&quot;, y = &quot;Lateness&quot;,
        caption = paste0(&quot;Grey: one company each, N = &quot;, nrow(main_sample),
                         &quot;. Green: average of each fifth of companies by debt (about &quot;,
-                        round(nrow(main_sample) / 5), &quot; each).\nMade-up data, not a result.&quot;))
+                        round(nrow(main_sample) / 5), &quot; each).\nInvented data, not a result.&quot;))
 figure_2</code></pre>
 <figure>
 <img src="figure/unnamed-chunk-20-1.png" alt="Chart drawn by the code cell above from made-up data" width="1040" height="585" loading="lazy">
@@ -567,6 +607,8 @@ main_sample |&gt;
 <pre class="r"><code># Does the interest add-back matter? Compare lateness measured before interest with
 # lateness measured on net profit for the same companies. If indebted companies look
 # later only on net profit, rising interest costs are the reason, not write-downs.
+# The split uses the median debt of all market value reporters (as in Figure 1), so the two
+# groups are not equally large here.
 main_sample |&gt;
   filter(!is.na(lateness_net)) |&gt;
   mutate(debt_group = if_else(debt_2021 &gt; median_debt, &quot;More indebted half&quot;, &quot;Less indebted half&quot;)) |&gt;
@@ -581,6 +623,7 @@ main_sample |&gt;
 1 Less indebted half       108 52.8%                    55.8%              
 2 More indebted half       119 44.6%                    50.7%              </code></pre></div>
 <h2 id="the-model">6. The model</h2>
+<p><em>All output in this section comes from invented data.</em></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">Lateness</mtext><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">Debt</mtext><mrow><mi>i</mi><mo>,</mo><mn>2021</mn></mrow></msub><mo>+</mo><mi>γ</mi><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">PriceChange</mtext><mrow><mi>i</mi><mo>,</mo><mn>2022</mn></mrow></msub><mo>+</mo><mi>δ</mi><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">Size</mtext><mrow><mi>i</mi><mo>,</mo><mn>2021</mn></mrow></msub><mo>+</mo><msub><mtext mathvariant="normal">Country</mtext><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\text{Lateness}_i = \alpha + \beta\,\text{Debt}_{i,2021} + \gamma\,\text{PriceChange}_{i,2022} + \delta\,\text{Size}_{i,2021} + \text{Country}_i + \varepsilon_i</annotation></semantics></math></p>
 <p>A positive
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
@@ -592,6 +635,8 @@ intention.</p>
 # companies from the same country. vcov = &quot;hetero&quot; asks for standard errors that stay
 # valid when the spread of the errors differs across companies, which we expect because
 # lateness piles up at 0% and 100%.
+# The NOTE says that 4 companies are left out: each is the only one from its country group, so
+# there is nobody to compare it with. The model therefore uses 142 of the 146 companies.
 main_model &lt;- feols(lateness ~ debt_2021 + price_change_2022 + size_log_assets | country_group,
                     vcov = &quot;hetero&quot;, data = main_sample)
 etable(main_model, digits = 3)</code></pre>
@@ -610,9 +655,10 @@ R2                       0.06897
 Within R2                0.01257
 ---
 Signif. codes: 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre></div>
-<pre class="r"><code># Robustness: does the debt coefficient survive reasonable changes? Each model changes
-# one thing: the outcome, the loss measure or the sample. A coefficient that flips sign
-# across columns should be reported as &quot;no clear effect&quot;.
+<pre class="r"><code># Robustness: does the debt coefficient survive reasonable changes? Each check changes one
+# choice we made: the outcome, the loss measure or the sample. A coefficient that flips sign
+# across the checks, or whose range includes zero, should be reported as &quot;no clear effect&quot;.
+# The NOTE lines have the same meaning as in the main model: single companies of a country.
 model_formula &lt;- function(outcome) {
   as.formula(paste(outcome, &quot;~ debt_2021 + price_change_2022 + size_log_assets | country_group&quot;))
 }
@@ -624,23 +670,31 @@ net_profit_sample &lt;- companies |&gt;
 
 robustness_models &lt;- list(
   &quot;Main&quot;             = main_model,
+  # Lateness is often exactly 0% or 100%, so we also ask yes or no: were all losses late?
   &quot;Yes/no all late&quot;  = feols(model_formula(&quot;all_losses_late&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; mutate(all_losses_late = as.numeric(all_losses_late))),
+  # Loss after interest. The 2% rule is applied to net losses here, so the sample differs too.
   &quot;Net profit&quot;       = feols(model_formula(&quot;lateness_net&quot;), vcov = &quot;hetero&quot;, data = net_profit_sample),
+  # With the same year-end, fiscal 2022 covers the same twelve months for every company.
   &quot;December only&quot;    = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; filter(year_end_month == 12)),
+  # Spain has the most companies and an unusual reporting mix (Section 5).
   &quot;Without Spain&quot;    = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; filter(country != &quot;ESP&quot;)),
+  # Adds companies under local rules, in case the IFRS proxy is too strict.
   &quot;With cost-based&quot;  = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = companies |&gt; filter(loss_share_of_assets &gt; loss_threshold)),
+  # Is 2% a lucky choice? The same model with a lower and a higher minimum loss.
   &quot;Threshold 1%&quot;     = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;, data = sample_with_threshold(0.01)),
   &quot;Threshold 5%&quot;     = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;, data = sample_with_threshold(0.05)),
+  # Limits the pull of extreme debt ratios and price changes without deleting anyone.
   &quot;Winsorized 1/99&quot;  = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; mutate(across(c(debt_2021, price_change_2022), winsorize))),
   # Added after the first run: one company has unusually high debt. This row shows
   # how much that single company moves the coefficient. The main model keeps it.
   &quot;Debt below 100%&quot;  = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; filter(debt_2021 &lt; 1)),
+  # Only companies that own or develop buildings, without agents and managers.
   &quot;Owners only&quot;      = feols(model_formula(&quot;lateness&quot;), vcov = &quot;hetero&quot;,
                              data = main_sample |&gt; filter(owns_buildings))
 )

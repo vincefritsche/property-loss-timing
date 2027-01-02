@@ -56,13 +56,15 @@ function checks(c){const lo=-.2,hi=.8,p=v=>(v-lo)/(hi-lo)*100;c.forEach(([name,n
  el(s,"title",{},`${signed(a)} to ${signed(b)}`);tr.append(td);$("#checks").append(tr)})
  const tr=h("tr",null,{"aria-hidden":"true"}),td=h("td",null,{class:"r"}),s=el(td,"svg");[0,.2,.4,.6].forEach(v=>el(s,"text",{x:p(v)+"%",y:17,"text-anchor":"middle",fill:"var(--soft)","font-size":14},v?v.toFixed(1):"0"));tr.append(h("th",""),h("td",""),h("td",""),td);$("#checks").append(tr)}
 
-fetch("results.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+/* Aggregated results of the final notebook, run on the licensed data. No values of single companies. */
+const d={"journey":[["Downloaded, worldwide",2935],["Headquarters in Europe",712],["Fiscal years 2021 to 2024",686],["Same reporting currency in all years",682],["Assets and debt available for 2021",572],["Profit and interest available for 2022, 2023 and 2024",498],["Share price in December 2021 and December 2022",435],["Reports under IFRS",350],["Total loss 2022 to 2024 above 2% of 2021 assets",146]],"loss_by_year":{"years":[2021,2022,2023,2024],"more":[9.1,15.4,42.3,18.3],"less":[7.4,28.0,35.4,18.9],"companies_per_group":175},"debt_fifths":{"companies":[30,29,29,29,29],"debt":[13.0,27.8,37.4,45.0,66.4],"lateness":[61.7,61.0,77.7,83.6,88.4]},"halves":{"more":{"companies":68,"lateness":85.1},"less":{"companies":78,"lateness":65.1}},"lumpiness":{"all_in_2022":12.3,"in_between":36.3,"all_later":51.4},"checks":[["Main model",142,0.15,-0.08,0.39],["Yes or no: all losses after 2022",142,0.27,-0.15,0.69],["Net profit instead of profit before interest",175,0.17,-0.06,0.39],["December year-ends only",109,0.38,0.04,0.71],["Without Spain",134,0.14,-0.09,0.37],["Local accounting rules included",158,0.13,-0.07,0.33],["Loss above 1% of assets",161,0.16,-0.07,0.39],["Loss above 5% of assets",98,0.08,-0.13,0.28],["Extreme values pulled in",142,0.37,0.05,0.69],["Without the most indebted company",141,0.4,0.08,0.71],["Building owners only",87,0.08,-0.15,0.3]]};
+{
  funnel(d.journey);checks(d.checks);
  responsive("#c1",lineChart(d.loss_by_year));responsive("#c2",barChart(d.debt_fifths));
  const l=d.loss_by_year,f=d.debt_fifths;
  table("#t1",["Fiscal year","More indebted half","Less indebted half"],l.years.map((t,i)=>[t,l.more[i].toFixed(1)+"%",l.less[i].toFixed(1)+"%"]));
  table("#t2",["Average debt","Average lateness","Companies"],f.debt.map((t,i)=>[t.toFixed(1)+"%",f.lateness[i].toFixed(1)+"%",f.companies[i]]));
-}).catch(()=>{const msg="The results file did not load. Reload the page, or open results.json directly.";for(const s of ["#funnel","#c1","#c2"])$(s).replaceChildren(h(s==="#funnel"?"li":"p",msg));const tr=h("tr");tr.append(h("td",msg,{colspan:4}));$("#checks").replaceChildren(tr)});
+}
 
 /* Try it: made-up companies, same regression as the notebook (country effects, robust errors) */
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
