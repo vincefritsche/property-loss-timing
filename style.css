@@ -127,3 +127,4 @@ footer .wrap{display:grid;gap:.8rem}footer p{font-size:.95rem;color:var(--soft);
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.facade i,.facade,.parts span,.funnel .bar::before,.key b{forced-color-adjust:none}}
+@media print{.top,.seg,.skip,#try,.hero .row{display:none}body{background:#fff}section{padding-top:2rem}figure,.funnel li,tr{break-inside:avoid}h2,h3{break-after:avoid}.facade,.facade i,.key b,.parts span,.funnel .bar::before,.ground{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

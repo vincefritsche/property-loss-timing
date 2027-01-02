@@ -3,9 +3,10 @@ const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function el(parent,tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!=null)n.textContent=text;parent.append(n);return n}
 function h(tag,text,attrs={}){const n=document.createElement(tag);if(text!=null)n.textContent=text;for(const k in attrs)n.setAttribute(k,attrs[k]);return n}
-const signed=(x,d=2)=>(x<0?"\u2212":"")+Math.abs(x).toFixed(d);
+const signed=(x,d=2)=>{const t=Math.abs(x).toFixed(d);return(x<0&&+t>0?"\u2212":"")+t};
 
 /* Hero: 100 windows per building, each worth 1% of the losses */
+let intro;
 const order=(()=>{const a=[...Array(100).keys()];let s=11;for(let i=99;i>0;i--){s=(s*1103515245+12345)%2147483648;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a})();
 const booked={more:[0,15,100],less:[0,35,100]};
 const say=["At the end of 2021, before interest rates rose, no loss of 2022 to 2024 was booked yet.",
@@ -13,8 +14,8 @@ const say=["At the end of 2021, before interest rates rose, no loss of 2022 to 2
  "By the end of 2024 all losses were booked. The average company in the more indebted half had booked 85% of them after 2022, in the less indebted half 65%."];
 for(const id of ["fm","fl"])for(let i=0;i<100;i++)$("#"+id).append(document.createElement("i"));
 function street(y){for(const [id,k] of [["fm","more"],["fl","less"]]){const w=$("#"+id).children;order.forEach((pos,r)=>{w[pos].style.transitionDelay=calm?"0s":(r*6)+"ms";w[pos].classList.toggle("off",r<booked[k][y])})}}
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(o=>o.setAttribute("aria-pressed",o===b));street(+b.dataset.y);$("#say").textContent=say[+b.dataset.y]});
-if(calm)street(1);else setTimeout(()=>street(1),500);
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(o=>o.setAttribute("aria-pressed",o===b));clearTimeout(intro);street(+b.dataset.y);$("#say").textContent=say[+b.dataset.y]});
+if(calm)street(1);else intro=setTimeout(street,500,1);
 
 function table(where,head,rows){const t=h("table"),r=h("tr");head.forEach(x=>r.append(h("th",x,{scope:"col"})));const th=h("thead");th.append(r);t.append(th);const tb=h("tbody");rows.forEach(row=>{const tr=h("tr");row.forEach((x,i)=>tr.append(i?h("td",x):h("th",x,{scope:"row"})));tb.append(tr)});t.append(tb);$(where).replaceChildren(t)}
 function tip(box,x,y,lines){let t=box.querySelector(".tip");if(!t){t=h("div",null,{class:"tip"});box.append(t)}t.replaceChildren();lines.forEach(([v,l],i)=>{if(i)t.append(document.createElement("br"));if(v)t.append(h("b",v)," ");t.append(l)});t.hidden=false;const w=t.offsetWidth;t.style.left=Math.max(0,Math.min(box.clientWidth-w,x-w/2))+"px";t.style.top=(y-t.offsetHeight-14)+"px"}
@@ -61,7 +62,7 @@ fetch("results.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json(
  const l=d.loss_by_year,f=d.debt_fifths;
  table("#t1",["Fiscal year","More indebted half","Less indebted half"],l.years.map((t,i)=>[t,l.more[i].toFixed(1)+"%",l.less[i].toFixed(1)+"%"]));
  table("#t2",["Average debt","Average lateness","Companies"],f.debt.map((t,i)=>[t.toFixed(1)+"%",f.lateness[i].toFixed(1)+"%",f.companies[i]]));
-}).catch(()=>{for(const s of ["#funnel","#c1","#c2"])$(s).append(h("p","The results file did not load. Reload the page, or open results.json directly."))});
+}).catch(()=>{const msg="The results file did not load. Reload the page, or open results.json directly.";for(const s of ["#funnel","#c1","#c2"])$(s).replaceChildren(h(s==="#funnel"?"li":"p",msg));const tr=h("tr");tr.append(h("td",msg,{colspan:4}));$("#checks").replaceChildren(tr)});
 
 /* Try it: made-up companies, same regression as the notebook (country effects, robust errors) */
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -89,6 +90,8 @@ let wait;function lab(){const beta=+$("#b").value,n=+$("#n").value;$("#o-b").tex
  clearTimeout(wait);wait=setTimeout(many,400,beta,n);
  const box=$("#c3");box.replaceChildren();if(box.clientWidth)drawLab(box,box.clientWidth)}
 ["b","n","out"].forEach(i=>$("#"+i).addEventListener("input",lab));$("#draw").onclick=()=>{seed=Math.floor(Math.random()*1e9);lab()};
+/* Browsers put old slider positions back after Back or Reload, so read them again then */
+addEventListener("pageshow",()=>setTimeout(lab,0));
 lab();let lw=0;new ResizeObserver(()=>{const w=$("#c3").clientWidth;if(w!==lw){lw=w;$("#c3").replaceChildren();drawLab($("#c3"),w)}}).observe($("#c3"));
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".tip").forEach(t=>t.hidden=true)});
